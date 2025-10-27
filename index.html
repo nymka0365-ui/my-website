@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>💞 N & Z Forever 💞 — Slider with Rain</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      height: 100vh;
+      font-family: 'Poppins', sans-serif;
+      overflow: hidden;
+      background: linear-gradient(135deg,#ffdde1,#ee9ca7);
+      display:flex;
+      justify-content:center;
+      align-items:center;
+    }
+
+    /* slider */
+    .slider { position: relative; width: 100%; height: 100vh; overflow: hidden; }
+    .slide {
+      position: absolute; width: 100%; height: 100%;
+      display: flex; justify-content: center; align-items: center; flex-direction: column;
+      text-align: center; transition: all 0.9s ease; transform: translateX(100%); opacity: 0; pointer-events: none;
+    }
+    .slide.active { transform: translateX(0); opacity: 1; pointer-events: auto; }
+    .card {
+      background: white; padding: 36px 46px; border-radius: 20px;
+      box-shadow: 0 10px 40px rgba(255,105,180,0.35);
+      max-width: 720px;
+    }
+    h1 { color:#ff3f9d; margin:0 0 8px; text-shadow:0 0 8px rgba(255,63,157,0.35); }
+    p { color:#444; margin:0 0 16px; }
+
+    button {
+      background: linear-gradient(90deg,#ff69b4,#ff85c1);
+      color: #fff; border: none; padding: 10px 20px; border-radius: 30px; cursor: pointer; font-weight:600; transition: transform .15s;
+    }
+    button:active { transform: scale(.98); }
+
+    /* hearts used on slides 1 & 2 */
+    .hearts { position:absolute; left:0; right:0; bottom:0; pointer-events:none; height:100%; }
+    .heart {
+      position:absolute; width:18px; height:18px; transform:rotate(45deg);
+      animation: float linear forwards; filter: drop-shadow(0 0 6px rgba(0,0,0,0.15));
+    }
+    .heart::before,.heart::after{ content:""; position:absolute; width:18px; height:18px; border-radius:50%; }
+    .heart::before{ top:-9px; left:0; }
+    .heart::after{ left:9px; top:0; }
+    @keyframes float {
+      0% { transform: translateY(-5vh) rotate(45deg); opacity:1; }
+      100% { transform: translateY(-120vh) rotate(45deg); opacity:0; }
+    }
+
+    /* Kanji slide visuals */
+    .kanji-area { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+    .kanji { position:absolute; top:-5vh; font-size:22px; font-weight:700; opacity:0.95; transform:translateY(-10px); animation: fall linear forwards; text-shadow:0 2px 6px rgba(0,0,0,0.15); color: rgba(255,255,255,0.95); user-select:none; }
+    .kanji.small { font-size:16px; opacity:0.8; } .kanji.medium { font-size:22px; } .kanji.large { font-size:34px; }
+    @keyframes fall { 0%{ transform: translateY(-10vh) rotate(0deg); opacity:0 } 10%{ opacity:1 } 100%{ transform: translateY(110vh) rotate(360deg); opacity:0 } }
+
+    /* Slide3 background */
+    .slide3 { background: radial-gradient(circle at 30% 20%, rgba(255,255,255,0.08), transparent 10%), radial-gradient(circle at 70% 80%, rgba(255,255,255,0.06), transparent 12%), linear-gradient(180deg,#ff8fb3,#ff4d8f); }
+    .slide3 .content { color:#fff; z-index:5; text-shadow:0 2px 10px rgba(0,0,0,0.25); }
+
+    /* Slide4: N & Z rain */
+    .slide4 { background: linear-gradient(180deg,#ffefef,#ffdfe8); color:#222; }
+    .fall-area { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+    .letter {
+      position:absolute; top:-6vh; font-weight:800; user-select:none;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.15);
+      animation: fallLetter linear forwards;
+      display:flex; align-items:center; justify-content:center;
+    }
+    @keyframes fallLetter { 0% { transform: translateY(-10vh) rotate(0deg); opacity:0 } 10%{ opacity:1 } 100%{ transform: translateY(115vh) rotate(180deg); opacity:0 } }
+
+    .letter.heartStyle { transform: rotate(45deg); border-radius: 4px; } /* for hearts if needed */
+
+    /* small navigation dots / buttons */
+    .navs { position:absolute; bottom:24px; left:50%; transform:translateX(-50%); z-index:50; display:flex; gap:12px; }
+    .ghost { background: rgba(255,255,255,0.2); border:none; color:#fff; padding:8px 14px; border-radius:20px; cursor:pointer; }
+
+    /* responsive */
+    @media (max-width:600px) {
+      .card { margin: 20px; padding: 20px; }
+      h1 { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="slider">
+    <!-- Slide 1: Title changed to N & Z Forever -->
+    <div class="slide slide1 active">
+      <div class="card">
+        <h1>💞 N & Z Forever 💞</h1>
+        <p>Онцгой өдөр биш ч, чамайг онцгой хүн гэдгийг сануулахыг хүссэн юм 💐</p>
+        <button id="toSlide2">Open Surprise</button>
+      </div>
+      <div class="hearts" id="hearts1"></div>
+    </div>
+
+    <!-- Slide 2 -->
+    <div class="slide slide2">
+      <div class="card">
+        <h1>🎉 You are Loved! 💕</h1>
+        <p>Зүгээр л чамайг инээмсэглээсэй гэж хүссэн юм. Энэ жижигхэн зүйл чамд таалагдана гэж найдаж байна 🥰❤️‍🔥</p>
+        <button id="toSlide3">More Surprise</button>
+      </div>
+      <div class="hearts" id="hearts2"></div>
+    </div>
+
+    <!-- Slide 3: Kanji rain -->
+    <div class="slide slide3">
+      <div class="content">
+        <h1 style="font-size:48px; margin:0 0 8px;">✨ 漢字の雨 ✨</h1>
+        <p style="margin:0 0 14px;">—  愛してます。  —</p>
+        <div class="navs">
+          <button class="ghost" id="backTo2">← Back</button>
+          <button class="ghost" id="toSlide4">→ Next</button>
+        </div>
+      </div>
+      <div class="kanji-area" id="kanjiArea"></div>
+    </div>
+
+    <!-- Slide 4: N & Z + hearts rain -->
+    <div class="slide slide4">
+      <div class="card" style="background:rgba(255,255,255,0.95);">
+        <h1 style="margin:0 0 8px; color:#e21d3a;">💞 N & Z Forever 💞</h1>
+        <p style="margin:0 0 12px; color:#333;">あなたは最も美しいです。 — N & Z.</p>
+        <div style="margin-top:12px;">
+          <button class="ghost" id="backTo3" style="background: #000; color:#fff; padding:8px 12px; border-radius:12px;">← Back</button>
+          <button class="ghost" id="backToStart" style="background:#fff; color:#e21d3a; border:1px solid #e21d3a; margin-left:10px;">⟲ To Start</button>
+        </div>
+      </div>
+
+      <!-- fall area where hearts, N and Z will appear -->
+      <div class="fall-area" id="fallArea"></div>
+    </div>
+  </div>
+
+  <script>
+    // slide navigation
+    const slides = document.querySelectorAll('.slide');
+    const toSlide2 = document.getElementById('toSlide2');
+    const toSlide3 = document.getElementById('toSlide3');
+    const toSlide4 = document.getElementById('toSlide4');
+    const backTo2 = document.getElementById('backTo2');
+    const backTo3 = document.getElementById('backTo3');
+    const backToStart = document.getElementById('backToStart');
+
+    function showSlide(index) {
+      slides.forEach((s,i)=> s.classList.toggle('active', i===index));
+      // handle start/stop special rains
+      if (index === 2) startKanjiRain(); else stopKanjiRain();
+      if (index === 3) startNZRain(); else stopNZRain();
+    }
+
+    toSlide2.addEventListener('click', ()=> showSlide(1));
+    toSlide3 && toSlide3.addEventListener('click', ()=> showSlide(2));
+    toSlide4 && toSlide4.addEventListener('click', ()=> showSlide(3));
+    backTo2 && backTo2.addEventListener('click', ()=> showSlide(1));
+    backTo3 && backTo3.addEventListener('click', ()=> showSlide(2));
+    backToStart && backToStart.addEventListener('click', ()=> showSlide(0));
+
+    /* ---------- hearts for slide1 & slide2 ---------- */
+    function spawnHeartIn(container) {
+      const heart = document.createElement('div');
+      heart.className = 'heart';
+      const colors = ['#ff0000','#ff85c1','#ffffff','#000000'];
+      heart.style.background = colors[Math.floor(Math.random()*colors.length)];
+      const size = 12 + Math.random()*26;
+      heart.style.width = size + 'px'; heart.style.height = size + 'px';
+      heart.style.left = Math.random()*100 + '%';
+      const dur = 3 + Math.random()*3;
+      heart.style.animationDuration = dur + 's';
+      heart.style.bottom = (-20 - Math.random()*30) + 'px';
+      container.appendChild(heart);
+      setTimeout(()=> heart.remove(), (dur+0.2)*1000);
+    }
+    const hearts1 = document.getElementById('hearts1');
+    const hearts2 = document.getElementById('hearts2');
+    setInterval(()=> spawnHeartIn(hearts1), 900);
+    setInterval(()=> spawnHeartIn(hearts2), 900);
+
+    /* ---------- Kanji rain (slide3) ---------- */
+    const kanjiArea = document.getElementById('kanjiArea');
+    let kanjiInterval = null;
+    const kanjiChars = ['愛','心','幸','笑','夢','友','和','美','喜','希','光','空','花','星','願','想','勇','平','恵','福'];
+
+    function spawnKanji() {
+      const k = document.createElement('div');
+      k.className = 'kanji';
+      k.textContent = kanjiChars[Math.floor(Math.random()*kanjiChars.length)];
+      const sizeClass = Math.random() < 0.15 ? 'large' : (Math.random() < 0.45 ? 'medium' : 'small');
+      k.classList.add(sizeClass);
+      const left = Math.random()*110 - 5;
+      k.style.left = left + '%';
+      const duration = 3 + Math.random()*4;
+      k.style.animationDuration = duration + 's';
+      k.style.transform = `translateY(-10vh) rotate(${Math.floor(Math.random()*40-20)}deg)`;
+      k.style.color = `rgba(255,255,255,${0.6 + Math.random()*0.4})`;
+      kanjiArea.appendChild(k);
+      setTimeout(()=> { if (k.parentNode) k.parentNode.removeChild(k); }, (duration+0.4)*1000);
+    }
+    function startKanjiRain(){
+      if (kanjiInterval) return;
+      for (let i=0;i<8;i++){ setTimeout(spawnKanji, i*80); }
+      kanjiInterval = setInterval(spawnKanji, 120);
+    }
+    function stopKanjiRain(){
+      if (!kanjiInterval) return;
+      clearInterval(kanjiInterval); kanjiInterval = null;
+      setTimeout(()=> kanjiArea.innerHTML = '', 900);
+    }
+    stopKanjiRain(); // initially off
+
+    /* ---------- N & Z rain with hearts (slide4) ---------- */
+    const fallArea = document.getElementById('fallArea');
+    let nzInterval = null;
+    const letters = ['N','Z'];
+    const nzColors = ['#ff0000','#ff85c1','#ffffff','#000000']; // red, pink, white, black
+
+    function spawnNZItem() {
+      // decide whether to spawn a heart shape or a letter (weighted)
+      const spawnType = Math.random() < 0.55 ? 'heart' : 'letter'; // slightly more hearts
+      if (spawnType === 'heart') {
+        const h = document.createElement('div');
+        h.className = 'heart';
+        // use similar styling but as falling downward (not upward)
+        const size = 12 + Math.random()*28;
+        h.style.width = size + 'px'; h.style.height = size + 'px';
+        h.style.left = Math.random()*100 + '%';
+        // hearts for slide4 should fall DOWN, so we create a custom keyframe via inline animation using transform translateY from -10vh to 115vh
+        const duration = 3 + Math.random()*4;
+        h.style.animation = `fallDown ${duration}s linear forwards`;
+        h.style.background = nzColors[Math.floor(Math.random()*nzColors.length)];
+        h.style.bottom = 'auto'; h.style.top = (-10 - Math.random()*8) + 'vh';
+        fallArea.appendChild(h);
+        setTimeout(()=> { if (h.parentNode) h.parentNode.removeChild(h); }, (duration+0.4)*1000);
+      } else {
+        const L = document.createElement('div');
+        L.className = 'letter';
+        L.textContent = letters[Math.floor(Math.random()*letters.length)];
+        const size = 18 + Math.random()*34;
+        L.style.fontSize = size + 'px';
+        L.style.left = Math.random()*100 + '%';
+        const duration = 3 + Math.random()*4;
+        L.style.animationDuration = duration + 's';
+        L.style.transform = `translateY(-10vh) rotate(${Math.floor(Math.random()*60-30)}deg)`;
+        L.style.color = nzColors[Math.floor(Math.random()*nzColors.length)];
+        fallArea.appendChild(L);
+        setTimeout(()=> { if (L.parentNode) L.parentNode.removeChild(L); }, (duration+0.4)*1000);
+      }
+    }
+
+    // define fallDown keyframes dynamically so hearts can fall downwards
+    const styleSheet = document.createElement('style');
+    styleSheet.innerHTML = `
+      @keyframes fallDown {
+        0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+        100% { transform: translateY(115vh) rotate(180deg); opacity: 0; }
+      }
+    `;
+    document.head.appendChild(styleSheet);
+
+    function startNZRain(){
+      if (nzInterval) return;
+      // start denser stream
+      for (let i=0;i<10;i++){ setTimeout(spawnNZItem, i*60); }
+      nzInterval = setInterval(spawnNZItem, 140);
+    }
+    function stopNZRain(){
+      if (!nzInterval) return;
+      clearInterval(nzInterval); nzInterval = null;
+      setTimeout(()=> { fallArea.innerHTML = ''; }, 500);
+    }
+
+    /* Accessibility: arrow keys nav */
+    document.addEventListener('keydown', (e) => {
+      const activeIndex = [...slides].findIndex(s => s.classList.contains('active'));
+      if (e.key === 'ArrowRight') showSlide(Math.min(activeIndex+1, slides.length-1));
+      else if (e.key === 'ArrowLeft') showSlide(Math.max(activeIndex-1, 0));
+    });
+
+    // start with slide 0
+    showSlide(0);
+  </script>
+</body>
+</html>
